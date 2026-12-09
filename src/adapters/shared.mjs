@@ -3,6 +3,12 @@ export function list(value) {
   return value;
 }
 
+export function requireHttps(value) {
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid ATS posting URL');
+  return url.href;
+}
+
 export function workplace(value, remote) {
   const type = typeof value === 'string' ? value.toLowerCase().replace(/[-_ ]/g, '') : '';
   if (['remote', 'hybrid', 'onsite'].includes(type)) return type;

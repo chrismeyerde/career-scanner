@@ -27,9 +27,30 @@ Replace the fictional entries in `companies.json` with local company records. Se
 | Greenhouse | Board token from the Greenhouse jobs URL |
 | Lever | Site name, with optional `region: "eu"` for EU boards |
 | Personio | Personio subdomain, optional `region: "com"` or `"de"`, and optional two-letter `language`. An explicit HTTPS XML `endpoint` can replace the slug. |
+| Phenom | Site reference as `slug` and an official regional careers URL in `providerPortal` or `careerPageUrl` |
 | SmartRecruiters | Company identifier used in the public Posting API |
+| Workable | Public account slug and optional exact `boardName` |
+| Workday | Public `myworkdayjobs.com` board URL in `providerPortal` or `careerPageUrl` |
+| Recruitee | Company subdomain and optional exact `boardName`, using the public formatted XML offers feed |
+| Atom | HTTPS `endpoint` for a complete vacancy feed and its exact channel title as `boardName` |
+| Comeet | Public hosted careers page URL and exact company name as `boardName` |
+| Dayforce | Public hosted candidate portal URL in `providerPortal` or `careerPageUrl` |
+| Oracle Recruiting | Public Oracle Candidate Experience site URL in `providerPortal` or `careerPageUrl`, with optional `oracleAllowOneMissing` |
+| rexx | Official listing URL and its advertised Atom feed as HTTPS `endpoint` |
+| Taleo | Public career section URL and its numeric portal identifier as `slug` |
+| HTML board | Public listing URL and an `htmlBoard` object selecting the list, job links and detail format |
+| HTML toggles | Public careers page and `togglesSection` naming its job section ID |
+| SAP SuccessFactors | Official German-language public search URL in `providerPortal` or `careerPageUrl` |
 
-All five adapters are covered by synthetic tests. Ashby, Greenhouse, Lever and Personio have also been checked against live boards.
+Adapters are covered by synthetic tests. Workday uses serially paced requests and requires a complete, stable listing and matching detail records. A portal that rate-limits the public listing or details remains unsuitable for unattended scans until a complete scan succeeds. Comeet reads descriptions embedded in the public hosted careers page. A changed page format fails the scan and preserves the previous snapshot.
+
+Phenom checks the result total, job identifiers and full detail responses before publishing a snapshot. Empty results require independent verification because an incorrect site reference can return an empty list. A search exceeding the provider's 10,000-result window is treated as incomplete.
+
+Dayforce uses the anonymous session issued by its public candidate portal. Oracle Recruiting verifies the site and listed total before loading details. rexx checks the feed against the visible posting links, and Taleo checks the list against the public career page's displayed count. These adapters require matching details before updating the snapshot.
+
+For a confirmed Oracle board that reports exactly one more job than it publishes, set `oracleAllowOneMissing: true` on that company. The ascending and descending searches must return the same IDs and titles. A separate `oracleSkipUnpublishedDescriptions: true` setting skips matching public detail records whose description fields are explicitly empty. Missing fields or failed requests still fail the scan. Both settings update validated jobs and preserve absent records. The scan report flags any gap and sets the company's `complete` field to false.
+
+An HTML board selects its listing with `section: {tag, attribute, value}`, uses `item: {tag, attribute, value, urlAttribute}` to read job links under `linkPrefix`, and reads JobPosting data on the detail page. A site with descriptions in plain HTML can set `detailSection: {tag, attribute, value}`. For sites without a site-name tag, `application: {baseUrl, postingParam, applicationParam}` independently checks the posting ID against the published application link. Use `singleCount` to validate a single page against its displayed total, or `countClass` to validate paginated ranges. HTML toggle boards require a one-to-one match between the published role buttons and their description panels. The SuccessFactors adapter verifies the published range and total across pages and resolves duplicate responsive markup by posting ID.
 
 ## Outputs and change detection
 
@@ -39,7 +60,9 @@ Each file includes `schemaVersion`, `scanId`, `startedAt`, and `completedAt`.
 - `changes.json` contains arrays of full job records for `new`, `changed`, `removed` and `reactivated` events.
 - `scan-report.json` contains run totals, unchanged counts, and each company's status, snapshot completeness and errors.
 
-Only complete company snapshots update the dataset. A complete empty board can remove all its previously active jobs. A failed or partial scan preserves the affected company's stored jobs. On an unchanged observation, only the last-observed timestamp advances. Removed records remain available and can be reactivated. Companies absent from the configuration or disabled retain their stored records.
+By default, complete company snapshots update the dataset. A complete empty board can remove all its previously active jobs. A failed or partial scan preserves the affected company's stored jobs. On an unchanged observation, only the last-observed timestamp advances. Removed records remain available and can be reactivated. Companies absent from the configuration or disabled retain their stored records.
+
+Job IDs include the company ID, ATS and the provider's posting ID. Keep the company ID stable when changing ATS. The new ATS starts a separate job namespace and earlier records are retained. The scanner cannot infer equivalence across ATS providers. A published media-only description can have HTML and a null text value.
 
 Transient HTTP errors and rate limits receive limited retries. A Retry-After exceeding two minutes ends the company scan so other work can continue. A partial or failed scan returns a nonzero exit code and still writes a report when output is available.
 

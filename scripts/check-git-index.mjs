@@ -8,8 +8,11 @@ const allowed = new Set([
   '.gitattributes', '.gitignore', '.githooks/pre-commit', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json',
   'examples/.env.example', 'examples/companies.example.json', 'examples/config.example.json', 'examples/criteria.example.json',
   'scripts/check-git-index.mjs', 'src/scanner.mjs', 'tests/scanner.test.mjs', 'tests/privacy.test.mjs',
-  'src/adapters/ashby.mjs', 'src/adapters/greenhouse.mjs', 'src/adapters/lever.mjs',
-  'src/adapters/personio.mjs', 'src/adapters/shared.mjs', 'src/adapters/smartrecruiters.mjs'
+  'src/adapters/ashby.mjs', 'src/adapters/atom.mjs', 'src/adapters/comeet.mjs', 'src/adapters/dayforce.mjs',
+  'src/adapters/greenhouse.mjs', 'src/adapters/html-board.mjs', 'src/adapters/html-toggles.mjs', 'src/adapters/html.mjs',
+  'src/adapters/lever.mjs', 'src/adapters/oracle-recruiting.mjs',
+  'src/adapters/personio.mjs', 'src/adapters/phenom.mjs', 'src/adapters/recruitee.mjs', 'src/adapters/rexx.mjs', 'src/adapters/shared.mjs',
+  'src/adapters/smartrecruiters.mjs', 'src/adapters/successfactors.mjs', 'src/adapters/taleo.mjs', 'src/adapters/workable.mjs', 'src/adapters/workday.mjs', 'src/adapters/xml.mjs'
 ]);
 
 const providers = ['ashby', 'greenhouse', 'lever', 'personio', 'smartrecruiters'];
@@ -39,7 +42,9 @@ const strings = value => typeof value === 'string' ? [value] :
   value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
 
 export function comparisonPatterns({ config, companies, criteria }) {
-  const values = companies.flatMap(company => [company.domain, company.careerPageUrl, company.endpoint]);
+  const values = companies.flatMap(company => [
+    company.domain, company.careerPageUrl, company.endpoint, company.providerPortal
+  ]);
   const privateValues = [...new Set(values.filter(useful))].map(value =>
     new RegExp(`(?:^|[^\\w-])${escapeRegex(value)}(?![\\w-]|\\.[a-z0-9])`, 'i'));
   for (const slug of new Set(companies.map(company => company.slug).filter(useful))) {

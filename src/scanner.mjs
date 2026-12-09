@@ -5,14 +5,30 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ashby, normalizeAshby } from './adapters/ashby.mjs';
+import { atom } from './adapters/atom.mjs';
+import { comeet } from './adapters/comeet.mjs';
+import { dayforce } from './adapters/dayforce.mjs';
 import { greenhouse } from './adapters/greenhouse.mjs';
+import { htmlBoard } from './adapters/html-board.mjs';
+import { htmlToggles } from './adapters/html-toggles.mjs';
 import { lever } from './adapters/lever.mjs';
+import { oracleRecruiting } from './adapters/oracle-recruiting.mjs';
 import { personio } from './adapters/personio.mjs';
+import { phenom } from './adapters/phenom.mjs';
+import { recruitee } from './adapters/recruitee.mjs';
+import { rexx } from './adapters/rexx.mjs';
 import { smartrecruiters } from './adapters/smartrecruiters.mjs';
+import { successfactors } from './adapters/successfactors.mjs';
+import { taleo } from './adapters/taleo.mjs';
+import { workable } from './adapters/workable.mjs';
+import { workday } from './adapters/workday.mjs';
 import { plain } from './adapters/shared.mjs';
 
-const adapters = new Map(Object.entries({ ashby, greenhouse, lever, personio, smartrecruiters }));
+const adapters = new Map(Object.entries({ ashby, atom, comeet, dayforce, greenhouse, lever, personio, phenom, recruitee, rexx, smartrecruiters, successfactors, taleo, workable, workday }));
 const schemaVersion = 1;
+adapters.set('oracle-recruiting', oracleRecruiting);
+adapters.set('html-board', htmlBoard);
+adapters.set('html-toggles', htmlToggles);
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const string = value => typeof value === 'string' && value.trim() ? value.trim() : null;
@@ -45,17 +61,35 @@ export function validate(config, entries) {
     if (!record(entry) || !string(entry.name) || !string(entry.ats)) throw invalid();
     const ats = entry.ats.toLowerCase();
     const slug = string(entry.slug);
+    const enabled = entry.enabled ?? true;
     const id = entry.id === undefined && slug ? `${ats}:${slug.toLowerCase()}` : string(entry.id);
     if (!id || ids.has(id) || (entry.enabled !== undefined && typeof entry.enabled !== 'boolean') ||
         (entry.domain !== undefined && !/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/i.test(entry.domain)) ||
         (entry.careerPageUrl !== undefined && !urls(entry.careerPageUrl)) ||
-        (entry.endpoint !== undefined && (ats !== 'personio' || !urls(entry.endpoint))) ||
+        (entry.endpoint !== undefined && (!['atom', 'personio', 'rexx'].includes(ats) || !urls(entry.endpoint))) ||
+        (entry.oracleAllowOneMissing !== undefined &&
+          (ats !== 'oracle-recruiting' || typeof entry.oracleAllowOneMissing !== 'boolean')) ||
+        (entry.oracleSkipUnpublishedDescriptions !== undefined &&
+          (ats !== 'oracle-recruiting' || typeof entry.oracleSkipUnpublishedDescriptions !== 'boolean')) ||
         (entry.region !== undefined && !({ lever: ['eu', 'us'], personio: ['de', 'com'] }[ats] ?? []).includes(entry.region)) ||
         (entry.language !== undefined && (ats !== 'personio' || !/^[a-z]{2}$/.test(entry.language))) ||
-        (ats === 'personio' && !entry.endpoint && !/^[a-z0-9-]+$/i.test(slug ?? '')) ||
-        (adapters.has(ats) && !slug && !entry.endpoint)) throw invalid();
+        (['workable', 'recruitee'].includes(ats) && entry.boardName !== undefined && !string(entry.boardName)) ||
+        (enabled && (
+          (ats === 'personio' && !entry.endpoint && !/^[a-z0-9-]+$/i.test(slug ?? '')) ||
+          (['dayforce', 'successfactors', 'workday', 'oracle-recruiting'].includes(ats) && !urls(entry.providerPortal ?? entry.careerPageUrl)) ||
+          (ats === 'phenom' && (!/^[a-z0-9]+$/i.test(slug ?? '') || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
+          (ats === 'taleo' && (!/^\d+$/.test(slug ?? '') || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
+          (['html-board', 'html-toggles'].includes(ats) && !urls(entry.providerPortal ?? entry.careerPageUrl)) ||
+          (ats === 'html-board' && !record(entry.htmlBoard)) ||
+          (ats === 'html-toggles' && !string(entry.togglesSection)) ||
+          (ats === 'comeet' && (!string(entry.boardName) || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
+          (ats === 'atom' && (!string(entry.boardName) || !urls(entry.endpoint))) ||
+          (ats === 'rexx' && (!urls(entry.endpoint) || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
+          (ats === 'recruitee' && !/^[a-z0-9-]+$/i.test(slug ?? '')) ||
+          (adapters.has(ats) && !['comeet', 'dayforce', 'html-board', 'html-toggles', 'oracle-recruiting', 'successfactors', 'workday'].includes(ats) && !slug && !entry.endpoint)
+        ))) throw invalid();
     ids.add(id);
-    return { ...entry, id, ats, slug, enabled: entry.enabled ?? true };
+    return { ...entry, id, ats, slug, enabled };
   });
   return { settings, companies };
 }
@@ -84,7 +118,9 @@ export function normalize(company, input) {
   const title = string(input.title);
   const descriptionHtml = string(input.descriptionHtml);
   const descriptionText = string(input.descriptionText) ?? (descriptionHtml ? string(plain(descriptionHtml)) : null);
-  if (!originalId || !title || !descriptionText) throw new Error('Incomplete job: missing ID, title or full description');
+  if (!originalId || !title || !(descriptionText || (input.mediaDescription && descriptionHtml))) {
+    throw new Error('Incomplete job: missing ID, title or full description');
+  }
   const location = string(input.location);
   return {
     id: JSON.stringify([company.id, company.ats, originalId]),
@@ -139,17 +175,26 @@ export function reconcile(previous, found, complete, timestamp) {
 class RequestError extends Error {}
 
 export function createRequest(settings, fetcher = fetch) {
-  return async (url, format = 'json') => {
+  let nextWorkdayRequest = 0;
+  return async (url, format = 'json', options = {}) => {
     for (let attempt = 0; ; attempt++) {
       let retryAfter = 0;
       let message = 'Network request failed or timed out';
       try {
-        const response = await fetcher(url, { signal: AbortSignal.timeout(settings.timeoutMs) });
+        const workday = new URL(url).hostname.endsWith('.myworkdayjobs.com');
+        if (workday) {
+          const now = performance.now();
+          const slot = Math.max(now, nextWorkdayRequest);
+          nextWorkdayRequest = slot + 1000;
+          if (slot > now) await delay(slot - now);
+        }
+        const response = await fetcher(url, { ...options, signal: AbortSignal.timeout(settings.timeoutMs) });
         if (response.ok && response.status !== 206) {
           const body = await response.text();
           if (format === 'text') return body;
           try {
-            return JSON.parse(body);
+            const data = JSON.parse(body);
+            return format === 'json-with-headers' ? { data, headers: response.headers } : data;
           } catch {
             throw new RequestError('Invalid JSON response');
           }
@@ -159,6 +204,7 @@ export function createRequest(settings, fetcher = fetch) {
         if (![408, 425, 429, 500, 502, 503, 504].includes(response.status)) throw new RequestError(message);
         const header = response.headers.get('retry-after');
         if (header) retryAfter = /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
+        if (retryAfter > 0) message += ' (Retry-After received)';
       } catch (error) {
         if (error instanceof RequestError) throw error;
       }
@@ -171,10 +217,11 @@ export function createRequest(settings, fetcher = fetch) {
 async function scanCompany(company, request, previous, log) {
   const found = new Map();
   let error;
+  let snapshot;
   const adapter = adapters.get(company.ats);
   try {
     if (!adapter) throw new Error('Unsupported ATS provider');
-    await adapter(company, request, input => {
+    snapshot = await adapter(company, request, input => {
       const job = normalize(company, input);
       if (found.has(job.id)) throw new Error('Duplicate posting ID within scan');
       found.set(job.id, job);
@@ -183,15 +230,20 @@ async function scanCompany(company, request, previous, log) {
     error = failure instanceof TypeError ? 'Invalid ATS response structure' : failure.message;
   }
   const status = !error ? 'success' : found.size ? 'partial' : 'failed';
-  const complete = status === 'success';
-  // Apply observations only when the adapter has validated the full snapshot.
-  const result = reconcile(previous, complete ? [...found.values()] : [], complete, new Date().toISOString());
+  const complete = status === 'success' && !snapshot?.preserveMissing;
+  // Only successful validations may update records; an opted-in shortfall never removes absent jobs.
+  const result = reconcile(previous, status === 'success' ? [...found.values()] : [], complete, new Date().toISOString());
   const counts = Object.fromEntries(Object.entries(result.changes).map(([key, jobs]) => [key, jobs.length]));
   const report = {
     companyId: company.id, ats: company.ats, status, complete,
-    jobsFound: found.size, unchanged: result.unchanged, ...counts, error: error ?? null
+    jobsFound: found.size, unchanged: result.unchanged, ...counts, error: error ?? null,
+    ...(snapshot?.warning ? {
+      warning: snapshot.warning, advertisedJobs: snapshot.advertisedJobs,
+      unpublishedDescriptions: snapshot.unpublishedDescriptions
+    } : {})
   };
-  log(`[${company.ats}] ${status}, ${found.size} jobs found${error ? ` (${error})` : ''}`);
+  const notice = error ?? snapshot?.warning;
+  log(`[${company.ats}] ${status}, ${found.size} jobs found${notice ? ` (${notice})` : ''}`);
   return { ...result, report };
 }
 

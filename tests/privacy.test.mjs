@@ -36,9 +36,10 @@ test('privacy check blocks synthetic sensitive content in allowed file paths', (
   const privateDomain = 'reserved-fixture' + '.invalid';
   const privateSlug = ['sample', 'private', 'board'].join('-');
   const privateCriterion = ['sample', 'personal', 'criterion'].join(' ');
+  const privatePortal = new URL('/jobs/' + privateSlug + '/11.222', 'https://other.invalid').href;
   const comparison = comparisonPatterns({
     config: { outputDir: localPath },
-    companies: [{ domain: privateDomain, slug: privateSlug }],
+    companies: [{ domain: privateDomain, slug: privateSlug, providerPortal: privatePortal }],
     criteria: { keywords: [privateCriterion] }
   });
   const cases = [
@@ -46,6 +47,7 @@ test('privacy check blocks synthetic sensitive content in allowed file paths', (
     [localPath, /personal filesystem path/],
     [`https://careers.${privateDomain}/jobs`, /private company domain or ATS mapping/],
     [`https://fictional.example/job-board/${privateSlug}?details=true`, /ATS mapping/],
+    [privatePortal, /ATS mapping/],
     [JSON.stringify(privateCriterion), /private path or search criterion/],
     [JSON.stringify({ scanId:'synthetic-scan', completedAt:'2000-01-01' }), /generated scanner payload/]
   ];
