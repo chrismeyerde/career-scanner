@@ -1,0 +1,6 @@
+{
+  "outputDir": "./output",
+  "concurrency": 3,
+  "timeoutMs": 30000,
+  "retries": 2
+}

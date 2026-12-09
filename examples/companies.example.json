@@ -1,0 +1,47 @@
+[
+  {
+    "id": "fictional-1",
+    "name": "Fictional Example 1",
+    "domain": "fictional-1.example",
+    "careerPageUrl": "https://fictional-1.example/careers",
+    "ats": "ashby",
+    "slug": "fictional-board-1",
+    "enabled": false
+  },
+  {
+    "id": "fictional-2",
+    "name": "Fictional Example 2",
+    "domain": "fictional-2.example",
+    "careerPageUrl": "https://fictional-2.example/careers",
+    "ats": "greenhouse",
+    "slug": "fictional-board-2",
+    "enabled": false
+  },
+  {
+    "id": "fictional-3",
+    "name": "Fictional Example 3",
+    "domain": "fictional-3.example",
+    "careerPageUrl": "https://fictional-3.example/careers",
+    "ats": "lever",
+    "slug": "fictional-board-3",
+    "enabled": false
+  },
+  {
+    "id": "fictional-4",
+    "name": "Fictional Example 4",
+    "domain": "fictional-4.example",
+    "careerPageUrl": "https://fictional-4.example/careers",
+    "ats": "personio",
+    "slug": "fictional-board-4",
+    "enabled": false
+  },
+  {
+    "id": "fictional-5",
+    "name": "Fictional Example 5",
+    "domain": "fictional-5.example",
+    "careerPageUrl": "https://fictional-5.example/careers",
+    "ats": "smartrecruiters",
+    "slug": "fictional-board-5",
+    "enabled": false
+  }
+]
