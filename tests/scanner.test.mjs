@@ -35,6 +35,33 @@ test('normalization preserves unknowns and hashes independent of object key orde
   assert.equal(hash({ b: 2, a: { x: 1, y: 0 } }), hash({ a: { y: 0, x: 1 }, b: 2 }));
 });
 
+test('console reports companies in completion order and shows total duration', { timeout: 5000 }, async t => {
+  const { directory } = await setup(t, board('ashby'));
+  const companies = [
+    { ...board('ashby'), id: 'slow', slug: 'slow', name: 'Fictional Slow' },
+    { ...board('ashby'), id: 'fast', slug: 'fast', name: 'Fictional Fast' },
+    { ...board('ashby'), id: 'disabled', enabled: false }
+  ];
+  await writeFile(join(directory, 'companies.json'), JSON.stringify(companies));
+  const lines = [];
+  const slow = Promise.withResolvers();
+  const report = await run({
+    directory,
+    fetcher: url => url.includes('/slow?') ? slow.promise : json({ jobs: [posting] }),
+    log: line => {
+      lines.push(line);
+      if (line.includes('Fictional Fast')) slow.resolve(json({}, 503));
+    }
+  });
+  assert.deepEqual(lines.slice(0, 3), [
+    'Scanning 2 companies',
+    '[ashby] Fictional Fast: success, 1 jobs found | 1/2 companies scanned',
+    '[ashby] Fictional Slow: failed, 0 jobs found (HTTP 503) | 2/2 companies scanned'
+  ]);
+  assert.match(lines.at(-1), /Scan partial:.*\| Total duration: \d+m \d+\.\ds$/);
+  assert.deepEqual(report.companies.map(company => company.companyId), ['slow', 'fast']);
+});
+
 test('Ashby lifecycle and consistent output metadata', async t => {
   const { scan, read } = await setup(t, board('ashby'));
   const jobs = list => () => json({ jobs: list });

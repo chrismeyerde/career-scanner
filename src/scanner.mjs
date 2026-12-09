@@ -214,7 +214,7 @@ export function createRequest(settings, fetcher = fetch) {
   };
 }
 
-async function scanCompany(company, request, previous, log) {
+async function scanCompany(company, request, previous) {
   const found = new Map();
   let error;
   let snapshot;
@@ -242,8 +242,6 @@ async function scanCompany(company, request, previous, log) {
       unpublishedDescriptions: snapshot.unpublishedDescriptions
     } : {})
   };
-  const notice = error ?? snapshot?.warning;
-  log(`[${company.ats}] ${status}, ${found.size} jobs found${notice ? ` (${notice})` : ''}`);
   return { ...result, report };
 }
 
@@ -318,6 +316,7 @@ async function publish(output, lock, files) {
 class RecoveryError extends Error {}
 
 export async function run({ directory, fetcher = fetch, log = console.log }) {
+  const start = performance.now();
   const startedAt = new Date().toISOString();
   const scanId = randomUUID();
   const { settings, companies } = validate(await readJson(join(directory, 'config.json')),
@@ -348,6 +347,7 @@ export async function run({ directory, fetcher = fetch, log = console.log }) {
     const request = createRequest(settings, fetcher);
     const results = [];
     let index = 0;
+    let completed = 0;
     log(`Scanning ${enabled.length} companies`);
     await Promise.all(Array.from({ length: Math.min(settings.concurrency, enabled.length) }, async () => {
       while (index < enabled.length) {
@@ -356,7 +356,12 @@ export async function run({ directory, fetcher = fetch, log = console.log }) {
         const key = JSON.stringify([company.id, company.ats]);
         const jobs = byCompany.get(key) ?? [];
         byCompany.delete(key);
-        results[position] = await scanCompany(company, request, jobs, log);
+        const result = await scanCompany(company, request, jobs);
+        results[position] = result;
+        const { ats, status, jobsFound, error, warning } = result.report;
+        const notice = error ?? warning;
+        completed++;
+        log(`[${ats}] ${company.name}: ${status}, ${jobsFound} jobs found${notice ? ` (${notice})` : ''} | ${completed}/${enabled.length} companies scanned`);
       }
     }));
 
@@ -380,7 +385,9 @@ export async function run({ directory, fetcher = fetch, log = console.log }) {
       'changes.json': { ...metadata, ...changes },
       'scan-report.json': report
     });
-    log(`Scan ${status}: ${counts.jobsFound} found, ${counts.new} new, ${counts.changed} changed, ${counts.removed} removed, ${counts.reactivated} reactivated, ${counts.unchanged} unchanged`);
+    const tenths = Math.round((performance.now() - start) / 100);
+    const duration = `${Math.floor(tenths / 600)}m ${((tenths % 600) / 10).toFixed(1)}s`;
+    log(`Scan ${status}: ${counts.jobsFound} found, ${counts.new} new, ${counts.changed} changed, ${counts.removed} removed, ${counts.reactivated} reactivated, ${counts.unchanged} unchanged | Total duration: ${duration}`);
     return report;
   } catch (error) {
     if (error instanceof RecoveryError) retainLock = true;
