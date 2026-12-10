@@ -36,7 +36,7 @@ export function sectionOf(html, { tag, attribute, value }) {
   return contentOf(html, tag, sections[0]);
 }
 
-export function structuredJob(html) {
+export function structuredJob(html, { optional = false } = {}) {
   const scripts = [...html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   for (const [, body] of scripts) {
     try {
@@ -46,5 +46,6 @@ export function structuredJob(html) {
       if (job) return job;
     } catch { /* Continue to the next published structured block. */ }
   }
-  throw new Error('Public job detail lacks JobPosting data');
+  if (!optional) throw new Error('Public job detail lacks JobPosting data');
+  return null;
 }

@@ -35,6 +35,7 @@ Replace the fictional entries in `companies.json` with local company records. Se
 | Atom | HTTPS `endpoint` for a complete vacancy feed and its exact channel title as `boardName` |
 | Comeet | Public hosted careers page URL and exact company name as `boardName` |
 | Dayforce | Public hosted candidate portal URL in `providerPortal` or `careerPageUrl` |
+| d.vinci | Public career page in `careerPageUrl`, its same-origin JSON vacancy list in `endpoint`, and the hosted publication portal in `providerPortal`. Add official subsidiary portal URLs in `publicationPortals` when needed. |
 | Oracle Recruiting | Public Oracle Candidate Experience site URL in `providerPortal` or `careerPageUrl`, with optional `oracleAllowOneMissing` |
 | rexx | Official listing URL and its advertised Atom feed as HTTPS `endpoint` |
 | Taleo | Public career section URL and its numeric portal identifier as `slug` |

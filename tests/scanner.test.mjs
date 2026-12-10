@@ -364,24 +364,64 @@ test('public HTML board verifies a displayed count and matching application ID',
   assert.deepEqual((await read('jobs')).jobs, before);
 });
 
-test('SuccessFactors matches advertised ranges and deduplicates responsive markup', async t => {
+test('SuccessFactors preserves the configured locale and verifies each advertised range', async t => {
   const { scan, read } = await setup(t, {
-    ...board('successfactors'), providerPortal: 'https://fictional.example/search/'
+    ...board('successfactors'), providerPortal: 'https://fictional.example/search/?locale=de_DE'
   });
   const fixture = missing => input => {
     const url = new URL(input);
     if (url.pathname === '/search/') {
+      assert.equal(url.searchParams.get('locale'), 'de_DE');
       const step = url.searchParams.has('startrow') ? 2 : 1;
       const link = `<a class="jobTitle-link" href="/example/job/Engineer/${step}/">Engineer</a>`;
       return new Response(`<table id="searchresults" aria-label="Seite ${step} von 2, Ergebnisse ${step} bis ${step} von 2">${link}${link}</table>` +
         (step === 1 && !missing ? '<a href="?startrow=1" title="Seite 2">2</a>' : ''));
     }
     return new Response('<h1>Engineer</h1><h1>Engineer</h1><meta itemprop="hiringOrganization" content="Fictional Example">' +
-      '<span itemprop="description"><p>Build examples.</p></span><span itemprop="description"><p>Build examples.</p></span>');
+      '<span itemprop="description"><h1>About the role</h1><p>Build examples.</p></span><span itemprop="description"><h1>About the role</h1><p>Build examples.</p></span>');
   };
   assert.equal((await scan(fixture(false))).new, 2);
   const before = (await read('jobs')).jobs;
   assert.equal((await scan(fixture(true))).failed, 1);
+  assert.deepEqual((await read('jobs')).jobs, before);
+});
+
+test('d.vinci expands the public list and preserves stored jobs when listings or details are incomplete', async t => {
+  const { scan, read } = await setup(t, {
+    ...board('dvinci'), careerPageUrl: 'https://fictional.example/careers',
+    endpoint: 'https://fictional.example/list?locale=de', providerPortal: 'https://jobs.fictional.example/',
+    publicationPortals: ['https://subsidiary.fictional.example/']
+  });
+  const results = Array.from({ length: 21 }, (_, id) => ({
+    position: 'Engineer', companies: [{ displayName: 'Fictional Example' }],
+    jobPublicationUrl: id === 20 ? 'https://subsidiary.fictional.example/de/jobs/0/engineer' :
+      `https://jobs.fictional.example/de/jobs/${id}/engineer`
+  }));
+  const fixture = ({ capped, wrongEmployer } = {}) => input => {
+    const url = new URL(input);
+    if (url.pathname === '/list') {
+      const limit = Number(url.searchParams.get('limit'));
+      assert.equal(url.searchParams.get('locale'), 'de');
+      return json({ count: results.length, results: results.slice(0, capped ? 20 : limit) });
+    }
+    if (url.hostname === 'subsidiary.fictional.example' && !wrongEmployer) {
+      return new Response(`<link rel="canonical" href="${url.href}"><main class="job-publication-liquid-design">
+        <h1>Engineer</h1>
+        <div id="liquidDesignTasksPublication" class="liquid-design-box"><p>Build examples.</p></div>
+        <div id="liquidDesignProfilePublication" class="liquid-design-box"><p>Know examples.</p></div>
+      </main>`);
+    }
+    return new Response(`<script type="application/ld+json">${JSON.stringify({
+      '@type': 'JobPosting', title: 'Engineer', description: '<p>Build examples.</p>',
+      hiringOrganization: { name: url.hostname === 'subsidiary.fictional.example' ? 'Other' : 'Fictional Example' }
+    })}</script>`);
+  };
+  assert.equal((await scan(fixture())).new, 21);
+  const before = (await read('jobs')).jobs;
+  assert.equal(before[0].descriptionText, 'Build examples.');
+  assert.match(before.at(-1).descriptionText, /Know examples/);
+  assert.equal((await scan(fixture({ capped: true }))).failed, 1);
+  assert.equal((await scan(fixture({ wrongEmployer: true }))).partial, 1);
   assert.deepEqual((await read('jobs')).jobs, before);
 });
 

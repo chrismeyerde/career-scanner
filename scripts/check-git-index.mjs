@@ -8,7 +8,7 @@ const allowed = new Set([
   '.gitattributes', '.gitignore', '.githooks/pre-commit', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json',
   'examples/.env.example', 'examples/companies.example.json', 'examples/config.example.json', 'examples/criteria.example.json',
   'scripts/check-git-index.mjs', 'src/scanner.mjs', 'tests/scanner.test.mjs', 'tests/privacy.test.mjs',
-  'src/adapters/ashby.mjs', 'src/adapters/atom.mjs', 'src/adapters/comeet.mjs', 'src/adapters/dayforce.mjs',
+  'src/adapters/ashby.mjs', 'src/adapters/atom.mjs', 'src/adapters/comeet.mjs', 'src/adapters/dayforce.mjs', 'src/adapters/dvinci.mjs',
   'src/adapters/greenhouse.mjs', 'src/adapters/html-board.mjs', 'src/adapters/html-toggles.mjs', 'src/adapters/html.mjs',
   'src/adapters/lever.mjs', 'src/adapters/oracle-recruiting.mjs',
   'src/adapters/personio.mjs', 'src/adapters/phenom.mjs', 'src/adapters/recruitee.mjs', 'src/adapters/rexx.mjs', 'src/adapters/shared.mjs',

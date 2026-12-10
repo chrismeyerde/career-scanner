@@ -8,6 +8,7 @@ import { ashby, normalizeAshby } from './adapters/ashby.mjs';
 import { atom } from './adapters/atom.mjs';
 import { comeet } from './adapters/comeet.mjs';
 import { dayforce } from './adapters/dayforce.mjs';
+import { dvinci } from './adapters/dvinci.mjs';
 import { greenhouse } from './adapters/greenhouse.mjs';
 import { htmlBoard } from './adapters/html-board.mjs';
 import { htmlToggles } from './adapters/html-toggles.mjs';
@@ -24,7 +25,7 @@ import { workable } from './adapters/workable.mjs';
 import { workday } from './adapters/workday.mjs';
 import { plain } from './adapters/shared.mjs';
 
-const adapters = new Map(Object.entries({ ashby, atom, comeet, dayforce, greenhouse, lever, personio, phenom, recruitee, rexx, smartrecruiters, successfactors, taleo, workable, workday }));
+const adapters = new Map(Object.entries({ ashby, atom, comeet, dayforce, dvinci, greenhouse, lever, personio, phenom, recruitee, rexx, smartrecruiters, successfactors, taleo, workable, workday }));
 const schemaVersion = 1;
 adapters.set('oracle-recruiting', oracleRecruiting);
 adapters.set('html-board', htmlBoard);
@@ -66,7 +67,9 @@ export function validate(config, entries) {
     if (!id || ids.has(id) || (entry.enabled !== undefined && typeof entry.enabled !== 'boolean') ||
         (entry.domain !== undefined && !/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/i.test(entry.domain)) ||
         (entry.careerPageUrl !== undefined && !urls(entry.careerPageUrl)) ||
-        (entry.endpoint !== undefined && (!['atom', 'personio', 'rexx'].includes(ats) || !urls(entry.endpoint))) ||
+        (entry.endpoint !== undefined && (!['atom', 'dvinci', 'personio', 'rexx'].includes(ats) || !urls(entry.endpoint))) ||
+        (entry.publicationPortals !== undefined && (ats !== 'dvinci' ||
+          !Array.isArray(entry.publicationPortals) || !entry.publicationPortals.every(urls))) ||
         (entry.oracleAllowOneMissing !== undefined &&
           (ats !== 'oracle-recruiting' || typeof entry.oracleAllowOneMissing !== 'boolean')) ||
         (entry.oracleSkipUnpublishedDescriptions !== undefined &&
@@ -85,6 +88,8 @@ export function validate(config, entries) {
           (ats === 'comeet' && (!string(entry.boardName) || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
           (ats === 'atom' && (!string(entry.boardName) || !urls(entry.endpoint))) ||
           (ats === 'rexx' && (!urls(entry.endpoint) || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
+          (ats === 'dvinci' && (!urls(entry.providerPortal) || !urls(entry.careerPageUrl) ||
+            !urls(entry.endpoint) || urls(entry.endpoint).origin !== urls(entry.careerPageUrl).origin)) ||
           (ats === 'recruitee' && !/^[a-z0-9-]+$/i.test(slug ?? '')) ||
           (adapters.has(ats) && !['comeet', 'dayforce', 'html-board', 'html-toggles', 'oracle-recruiting', 'successfactors', 'workday'].includes(ats) && !slug && !entry.endpoint)
         ))) throw invalid();
