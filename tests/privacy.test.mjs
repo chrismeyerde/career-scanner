@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { comparisonPatterns, inspectIndex } from '../scripts/check-git-index.mjs';
+import { validate } from '../src/scanner.mjs';
 
 const examples = ['companies', 'config', 'criteria'].map(name => `examples/${name}.example.json`);
+const companyExamples = () => JSON.parse(readFileSync(new URL('../' + examples[0], import.meta.url), 'utf8'));
 function inspect(entries, comparison) {
   const content = new Map([
     ...[...examples, 'examples/.env.example'].map(path => [path, readFileSync(new URL('../' + path, import.meta.url), 'utf8')]),
@@ -22,11 +24,21 @@ test('privacy check accepts public examples and source', () => {
   assert.deepEqual(inspect([['README.md', 'Uses local public example settings.']]), []);
 });
 
+test('company examples are disabled and can be validated with their adapter settings enabled', () => {
+  const companies = companyExamples();
+  assert.ok(companies.every(company => company.enabled === false));
+  assert.equal(new Set(companies.map(company => company.ats)).size, companies.length);
+  validate({ outputDir: './output' }, companies.map(company => ({ ...company, enabled: true })));
+});
+
 test('privacy check blocks private files and modifications to examples', () => {
   for (const path of ['private/settings.txt', 'companies.json', 'jobs.json', 'raw/board.html', '.env']) {
     assert.match(inspect([[path, 'synthetic data']]).join(), /disallowed path/);
   }
   assert.match(inspect([[examples[2], '{"keywords":["sample phrase"]}']]).join(), /example differs/);
+  const companies = companyExamples();
+  companies.find(company => company.ats === 'eightfold').enabled = true;
+  assert.match(inspect([[examples[0], JSON.stringify(companies)]]).join(), /example differs/);
 });
 
 test('privacy check blocks synthetic sensitive content in allowed file paths', () => {

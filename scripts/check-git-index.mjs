@@ -15,17 +15,45 @@ const allowed = new Set([
   'src/adapters/smartrecruiters.mjs', 'src/adapters/successfactors.mjs', 'src/adapters/taleo.mjs', 'src/adapters/workable.mjs', 'src/adapters/workday.mjs', 'src/adapters/xml.mjs'
 ]);
 
-const providers = ['ashby', 'greenhouse', 'lever', 'personio', 'smartrecruiters'];
+const companyExamples = [
+  ...['ashby', 'greenhouse', 'lever', 'personio', 'smartrecruiters'].map((ats, index) =>
+    [ats, { slug: `fictional-board-${index + 1}` }]),
+  ['atom', { endpoint: 'https://fictional-6.example/jobs.atom', boardName: 'Fictional Example 6' }],
+  ['comeet', { providerPortal: 'https://www.comeet.com/jobs/fictional-example/11.222', boardName: 'Fictional Example 7' }],
+  ['dayforce', { providerPortal: 'https://jobs.dayforcehcm.com/en-US/fictional-tenant/fictional-board' }],
+  ['dvinci', {
+    endpoint: 'https://fictional-9.example/jobs.json?locale=en',
+    providerPortal: 'https://jobs.fictional-9.example/'
+  }],
+  ['eightfold', { providerPortal: 'https://fictional-tenant.eightfold.ai/careers?domain=fictional-10.example' }],
+  ['html-board', {
+    htmlBoard: {
+      section: { tag: 'section', attribute: 'id', value: 'open-roles' },
+      item: { tag: 'a', urlAttribute: 'href' },
+      linkPrefix: '/jobs/',
+      singleCount: { tag: 'span', attribute: 'class', value: 'job-count' }
+    }
+  }],
+  ['html-toggles', { togglesSection: 'open-roles' }],
+  ['oracle-recruiting', { providerPortal: 'https://fictional-tenant.oraclecloud.com/hcmUI/CandidateExperience/en/sites/EXAMPLE' }],
+  ['phenom', { providerPortal: 'https://fictional-14.example/global/en/search-results', slug: 'EXAMPLE14' }],
+  ['recruitee', { slug: 'fictional-board-15', boardName: 'Fictional Example 15' }],
+  ['rexx', { endpoint: 'https://fictional-16.example/jobs.atom', boardName: 'Fictional Example 16' }],
+  ['successfactors', { providerPortal: 'https://fictional-17.example/search/?locale=de_DE' }],
+  ['taleo', { providerPortal: 'https://fictional-tenant.taleo.net/careersection/example/jobsearch.ftl', slug: '12345' }],
+  ['workable', { slug: 'fictional-board-19', boardName: 'Fictional Example 19' }],
+  ['workday', { providerPortal: 'https://fictional-tenant.wd1.myworkdayjobs.com/en-US/Example' }]
+];
 const envExample = 'examples/.env.example';
 const expected = new Map([
   ['examples/config.example.json', { outputDir: './output', concurrency: 3, timeoutMs: 30000, retries: 2 }],
   ['examples/criteria.example.json', { keywords: [], locations: [], workplaceTypes: [] }],
-  ['examples/companies.example.json', providers.map((ats, index) => {
+  ['examples/companies.example.json', companyExamples.map(([ats, options], index) => {
     const number = index + 1;
     const domain = `fictional-${number}.example`;
     return {
       id: `fictional-${number}`, name: `Fictional Example ${number}`, domain,
-      careerPageUrl: `https://${domain}/careers`, ats, slug: `fictional-board-${number}`, enabled: false
+      careerPageUrl: `https://${domain}/careers`, ats, ...options, enabled: false
     };
   })]
 ]);

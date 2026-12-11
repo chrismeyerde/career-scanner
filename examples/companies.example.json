@@ -43,5 +43,164 @@
     "ats": "smartrecruiters",
     "slug": "fictional-board-5",
     "enabled": false
+  },
+  {
+    "id": "fictional-6",
+    "name": "Fictional Example 6",
+    "domain": "fictional-6.example",
+    "careerPageUrl": "https://fictional-6.example/careers",
+    "ats": "atom",
+    "endpoint": "https://fictional-6.example/jobs.atom",
+    "boardName": "Fictional Example 6",
+    "enabled": false
+  },
+  {
+    "id": "fictional-7",
+    "name": "Fictional Example 7",
+    "domain": "fictional-7.example",
+    "careerPageUrl": "https://fictional-7.example/careers",
+    "ats": "comeet",
+    "providerPortal": "https://www.comeet.com/jobs/fictional-example/11.222",
+    "boardName": "Fictional Example 7",
+    "enabled": false
+  },
+  {
+    "id": "fictional-8",
+    "name": "Fictional Example 8",
+    "domain": "fictional-8.example",
+    "careerPageUrl": "https://fictional-8.example/careers",
+    "ats": "dayforce",
+    "providerPortal": "https://jobs.dayforcehcm.com/en-US/fictional-tenant/fictional-board",
+    "enabled": false
+  },
+  {
+    "id": "fictional-9",
+    "name": "Fictional Example 9",
+    "domain": "fictional-9.example",
+    "careerPageUrl": "https://fictional-9.example/careers",
+    "ats": "dvinci",
+    "endpoint": "https://fictional-9.example/jobs.json?locale=en",
+    "providerPortal": "https://jobs.fictional-9.example/",
+    "enabled": false
+  },
+  {
+    "id": "fictional-10",
+    "name": "Fictional Example 10",
+    "domain": "fictional-10.example",
+    "careerPageUrl": "https://fictional-10.example/careers",
+    "ats": "eightfold",
+    "providerPortal": "https://fictional-tenant.eightfold.ai/careers?domain=fictional-10.example",
+    "enabled": false
+  },
+  {
+    "id": "fictional-11",
+    "name": "Fictional Example 11",
+    "domain": "fictional-11.example",
+    "careerPageUrl": "https://fictional-11.example/careers",
+    "ats": "html-board",
+    "htmlBoard": {
+      "section": {
+        "tag": "section",
+        "attribute": "id",
+        "value": "open-roles"
+      },
+      "item": {
+        "tag": "a",
+        "urlAttribute": "href"
+      },
+      "linkPrefix": "/jobs/",
+      "singleCount": {
+        "tag": "span",
+        "attribute": "class",
+        "value": "job-count"
+      }
+    },
+    "enabled": false
+  },
+  {
+    "id": "fictional-12",
+    "name": "Fictional Example 12",
+    "domain": "fictional-12.example",
+    "careerPageUrl": "https://fictional-12.example/careers",
+    "ats": "html-toggles",
+    "togglesSection": "open-roles",
+    "enabled": false
+  },
+  {
+    "id": "fictional-13",
+    "name": "Fictional Example 13",
+    "domain": "fictional-13.example",
+    "careerPageUrl": "https://fictional-13.example/careers",
+    "ats": "oracle-recruiting",
+    "providerPortal": "https://fictional-tenant.oraclecloud.com/hcmUI/CandidateExperience/en/sites/EXAMPLE",
+    "enabled": false
+  },
+  {
+    "id": "fictional-14",
+    "name": "Fictional Example 14",
+    "domain": "fictional-14.example",
+    "careerPageUrl": "https://fictional-14.example/careers",
+    "ats": "phenom",
+    "providerPortal": "https://fictional-14.example/global/en/search-results",
+    "slug": "EXAMPLE14",
+    "enabled": false
+  },
+  {
+    "id": "fictional-15",
+    "name": "Fictional Example 15",
+    "domain": "fictional-15.example",
+    "careerPageUrl": "https://fictional-15.example/careers",
+    "ats": "recruitee",
+    "slug": "fictional-board-15",
+    "boardName": "Fictional Example 15",
+    "enabled": false
+  },
+  {
+    "id": "fictional-16",
+    "name": "Fictional Example 16",
+    "domain": "fictional-16.example",
+    "careerPageUrl": "https://fictional-16.example/careers",
+    "ats": "rexx",
+    "endpoint": "https://fictional-16.example/jobs.atom",
+    "boardName": "Fictional Example 16",
+    "enabled": false
+  },
+  {
+    "id": "fictional-17",
+    "name": "Fictional Example 17",
+    "domain": "fictional-17.example",
+    "careerPageUrl": "https://fictional-17.example/careers",
+    "ats": "successfactors",
+    "providerPortal": "https://fictional-17.example/search/?locale=de_DE",
+    "enabled": false
+  },
+  {
+    "id": "fictional-18",
+    "name": "Fictional Example 18",
+    "domain": "fictional-18.example",
+    "careerPageUrl": "https://fictional-18.example/careers",
+    "ats": "taleo",
+    "providerPortal": "https://fictional-tenant.taleo.net/careersection/example/jobsearch.ftl",
+    "slug": "12345",
+    "enabled": false
+  },
+  {
+    "id": "fictional-19",
+    "name": "Fictional Example 19",
+    "domain": "fictional-19.example",
+    "careerPageUrl": "https://fictional-19.example/careers",
+    "ats": "workable",
+    "slug": "fictional-board-19",
+    "boardName": "Fictional Example 19",
+    "enabled": false
+  },
+  {
+    "id": "fictional-20",
+    "name": "Fictional Example 20",
+    "domain": "fictional-20.example",
+    "careerPageUrl": "https://fictional-20.example/careers",
+    "ats": "workday",
+    "providerPortal": "https://fictional-tenant.wd1.myworkdayjobs.com/en-US/Example",
+    "enabled": false
   }
 ]
