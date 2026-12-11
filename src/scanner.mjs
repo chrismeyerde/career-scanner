@@ -9,6 +9,7 @@ import { atom } from './adapters/atom.mjs';
 import { comeet } from './adapters/comeet.mjs';
 import { dayforce } from './adapters/dayforce.mjs';
 import { dvinci } from './adapters/dvinci.mjs';
+import { eightfold } from './adapters/eightfold.mjs';
 import { greenhouse } from './adapters/greenhouse.mjs';
 import { htmlBoard } from './adapters/html-board.mjs';
 import { htmlToggles } from './adapters/html-toggles.mjs';
@@ -25,7 +26,7 @@ import { workable } from './adapters/workable.mjs';
 import { workday } from './adapters/workday.mjs';
 import { plain } from './adapters/shared.mjs';
 
-const adapters = new Map(Object.entries({ ashby, atom, comeet, dayforce, dvinci, greenhouse, lever, personio, phenom, recruitee, rexx, smartrecruiters, successfactors, taleo, workable, workday }));
+const adapters = new Map(Object.entries({ ashby, atom, comeet, dayforce, dvinci, eightfold, greenhouse, lever, personio, phenom, recruitee, rexx, smartrecruiters, successfactors, taleo, workable, workday }));
 const schemaVersion = 1;
 adapters.set('oracle-recruiting', oracleRecruiting);
 adapters.set('html-board', htmlBoard);
@@ -90,8 +91,10 @@ export function validate(config, entries) {
           (ats === 'rexx' && (!urls(entry.endpoint) || !urls(entry.providerPortal ?? entry.careerPageUrl))) ||
           (ats === 'dvinci' && (!urls(entry.providerPortal) || !urls(entry.careerPageUrl) ||
             !urls(entry.endpoint) || urls(entry.endpoint).origin !== urls(entry.careerPageUrl).origin)) ||
+          (ats === 'eightfold' && (!entry.domain ||
+            urls(entry.providerPortal ?? entry.careerPageUrl)?.searchParams.get('domain') !== entry.domain)) ||
           (ats === 'recruitee' && !/^[a-z0-9-]+$/i.test(slug ?? '')) ||
-          (adapters.has(ats) && !['comeet', 'dayforce', 'html-board', 'html-toggles', 'oracle-recruiting', 'successfactors', 'workday'].includes(ats) && !slug && !entry.endpoint)
+          (adapters.has(ats) && !['comeet', 'dayforce', 'eightfold', 'html-board', 'html-toggles', 'oracle-recruiting', 'successfactors', 'workday'].includes(ats) && !slug && !entry.endpoint)
         ))) throw invalid();
     ids.add(id);
     return { ...entry, id, ats, slug, enabled };

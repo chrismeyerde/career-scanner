@@ -31,6 +31,7 @@ Replace the fictional entries in `companies.json` with local company records. Se
 | SmartRecruiters | Company identifier used in the public Posting API |
 | Workable | Public account slug and optional exact `boardName` |
 | Workday | Public `myworkdayjobs.com` board URL in `providerPortal` or `careerPageUrl` |
+| Eightfold | Public `eightfold.ai/careers` URL with its tenant `domain` query parameter matching the company `domain`. Search filters in the URL are preserved. |
 | Recruitee | Company subdomain and optional exact `boardName`, using the public formatted XML offers feed |
 | Atom | HTTPS `endpoint` for a complete vacancy feed and its exact channel title as `boardName` |
 | Comeet | Public hosted careers page URL and exact company name as `boardName` |

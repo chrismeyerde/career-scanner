@@ -425,6 +425,37 @@ test('d.vinci expands the public list and preserves stored jobs when listings or
   assert.deepEqual((await read('jobs')).jobs, before);
 });
 
+test('Eightfold follows filtered search pages and preserves stored jobs if a detail fails', async t => {
+  const origin = 'https://fictional.eightfold.ai';
+  const { scan, read } = await setup(t, {
+    ...board('eightfold'), domain: 'fictional.example',
+    providerPortal: `${origin}/careers?domain=fictional.example&location=Example&pid=1&start=20`
+  });
+  const rows = Array.from({ length: 11 }, (_, i) => ({
+    id: i + 1, name: 'Engineer', positionUrl: `/careers/job/${i + 1}`
+  }));
+  const fixture = badDetail => input => {
+    const url = new URL(input);
+    if (url.pathname === '/api/pcsx/search') {
+      assert.equal(url.searchParams.get('location'), 'Example');
+      assert.equal(url.searchParams.has('pid'), false);
+      const start = Number(url.searchParams.get('start'));
+      assert.ok(start === 0 || start === 10);
+      return json({ status: 200, data: { count: rows.length, positions: rows.slice(start, start + 10) } });
+    }
+    const id = Number(url.pathname.split('/').at(-1));
+    return json({
+      id, name: badDetail && id === 11 ? 'Other' : 'Engineer', isPrivate: false,
+      canonicalPositionUrl: `${origin}/careers/job/${id}`, job_description: '<p>Build examples.</p>'
+    });
+  };
+  assert.equal((await scan(fixture(false))).new, 11);
+  const before = (await read('jobs')).jobs;
+  assert.equal(before[0].descriptionText, 'Build examples.');
+  assert.equal((await scan(fixture(true))).partial, 1);
+  assert.deepEqual((await read('jobs')).jobs, before);
+});
+
 test('Oracle Recruiting checks the site, count and detail identity', async t => {
   const { scan, read } = await setup(t, {
     ...board('oracle-recruiting'),
