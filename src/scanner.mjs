@@ -137,7 +137,7 @@ export function normalize(company, input) {
     employmentType: string(input.employmentType), location,
     additionalLocations: [...new Set((input.additionalLocations ?? []).map(string).filter(value => value && value !== location))].sort(),
     workplaceType: input.workplaceType ?? 'unknown', remoteIndicator: input.remoteIndicator ?? null,
-    descriptionText, descriptionHtml,
+    descriptionText,
     compensation: (input.compensation ?? []).map(item => ({
       type: compensationType(item.type), originalType: string(item.type),
       currency: string(item.currency), min: number(item.min), max: number(item.max),

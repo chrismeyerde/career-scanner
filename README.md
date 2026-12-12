@@ -17,7 +17,7 @@ Run `npm start` from the project directory. The example configuration writes to 
 
 | File | Contents |
 | --- | --- |
-| `jobs.json` | Stored postings, descriptions, links and current status |
+| `jobs.json` | Stored postings, plain-text descriptions, links and current status |
 | `changes.json` | New, changed, removed and reactivated postings from the latest run |
 | `scan-report.json` | Scan status, counts and errors per company |
 
@@ -100,13 +100,13 @@ An HTML board selects its listing with `section: {tag, attribute, value}`, uses 
 
 By default, complete company snapshots update the dataset. A complete empty board can remove all its previously active jobs. A failed or partial scan preserves the affected company's stored jobs. On an unchanged observation, only the last-observed timestamp advances. Removed records remain available and can be reactivated. Companies absent from the configuration or disabled retain their stored records.
 
-Job IDs include the company ID, ATS and the provider's posting ID. Keep the company ID stable when changing ATS. The new ATS starts a separate job namespace and earlier records are retained. The scanner cannot infer equivalence across ATS providers. A published media-only description can have HTML and a null text value.
+Job IDs include the company ID, ATS and the provider's posting ID. Keep the company ID stable when changing ATS. The new ATS starts a separate job namespace and earlier records are retained. The scanner cannot infer equivalence across ATS providers. Descriptions are stored as plain text in `descriptionText`. Media-only descriptions can have a null text value.
 
 Transient HTTP errors and rate limits receive limited retries. A Retry-After exceeding two minutes ends the company scan so other work can continue. A partial or failed scan returns a nonzero exit code and still writes a report when output is available.
 
 The scanner locks its output directory, prepares all three files, replaces them individually and publishes the report last. Read the report before and after the other files and accept the set only when all scan IDs match. Synchronization may briefly deliver different versions of the files. If a run crashes, check for a running scanner and review staged files and backups in `.scanner-lock` before clearing that directory and rerunning.
 
-Each output includes `schemaVersion`, `scanId`, `startedAt`, and `completedAt`. Workplace labels alone cannot establish country-specific remote eligibility. Ashby excludes direct-link-only entries. Verify empty results independently when a provider can return an empty board for an invalid identifier. Treat stored HTML as untrusted when rendering it.
+Each output includes `schemaVersion`, `scanId`, `startedAt`, and `completedAt`. Workplace labels alone cannot establish country-specific remote eligibility. Ashby excludes direct-link-only entries. Verify empty results independently when a provider can return an empty board for an invalid identifier.
 
 ### Contributing
 
