@@ -63,6 +63,8 @@ Run `npm run setup:hooks` once per clone and `npm run check:git` before committi
 
 ### Configuration
 
+The easiest way to add companies is by using an LLM, but if you want to do it manually, here's how to do it:
+
 Keep company IDs unique and stable. Entries use `id`, `name`, `domain`, `careerPageUrl`, `ats`, and the fields required by the adapter. Legacy entries with a provider slug can receive a derived ID and default to enabled. The scanner can import a previous local Ashby snapshot when companies match by name.
 
 `outputDir` can be absolute or relative to the configuration directory. The scanner creates it. Settings also include `concurrency` (default 3), `timeoutMs` (default 30000), and `retries` (default 2). Override the configuration directory with `--config-dir` or `CAREER_SCANNER_CONFIG_DIR`. To load an optional private environment file, use `node --env-file=private/.env src/scanner.mjs`.
@@ -111,11 +113,5 @@ Each output includes `schemaVersion`, `scanId`, `startedAt`, and `completedAt`. 
 ### Contributing
 
 Run `npm test` to exercise the scanner with synthetic data. To add an adapter, register it in `src/scanner.mjs` and add its file to the allowlist in `scripts/check-git-index.mjs`. Collect each posting once and fail on incomplete pages or missing details.
-
-### Git identity before publishing
-
-Git records author and committer names and email addresses in each commit. Before sharing a repository, review both fields across its history with `git log --all --format=fuller`. For future commits, set `git config --local user.email` to your GitHub-provided noreply address and set `git config --local user.name` to the name you intend to publish. [GitHub email settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
-
-If existing commits contain private identity details, coordinate a history rewrite with the repository owner and anyone using the affected branches. Replace both author and committer metadata, verify the rewritten history and file contents, and update the affected remote refs using `git push --force-with-lease` for the rewritten branches. Commit IDs change, and existing clones or cached copies can retain the original metadata.
 
 License: MIT.
